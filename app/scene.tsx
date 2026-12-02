@@ -91,6 +91,20 @@ function Portfolio({active}:{active:boolean}){
   function keys(e:KeyboardEvent){if(!active||expanded||e.altKey||e.ctrlKey||/INPUT|SELECT|TEXTAREA/.test((e.target as HTMLElement)?.tagName))return;if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();change(e.key==="ArrowRight"?1:-1)}}
   window.addEventListener("keydown",keys);return()=>window.removeEventListener("keydown",keys);
  });
+ useEffect(() => {
+  const nextEdit = edits[(currentIndex + 1) % edits.length];
+  if (!nextEdit?.videoSrc) return;
+
+  const link = document.createElement("link");
+  link.rel = "preload";
+  link.as = "video";
+  link.href = nextEdit.videoSrc;
+  document.head.appendChild(link);
+
+  return () => {
+    document.head.removeChild(link);
+  };
+}, [currentIndex]);
  useEffect(()=>{
   if(!active||expanded)return;
   const stage=media.current?.closest(".stage");
