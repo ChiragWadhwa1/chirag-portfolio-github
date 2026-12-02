@@ -1,6 +1,6 @@
 export const brand = {
   name: "CHIRAG WADHWA", founder: "Chirag Wadhwa", role: "Video editor // Motion designer",
-  tagline: "Focus is the new Currency.", email: "", location: "Worldwide",
+  tagline: "Focus is the new Currency.", email: "chiragwadhwa39@gmail.com", location: "Worldwide",
   bookingUrl: "", socialLinks: [] as { label: string, url: string }[],
   portrait: "/assets/hero/id.webp", hero: "/assets/hero/director-refined.webp", desk: "/assets/hero/desk.webp",
   categories: ["Podcast editing", "Short-form content", "Personal brand content", "Motion graphics"]
