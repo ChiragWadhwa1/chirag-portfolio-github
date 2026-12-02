@@ -22,7 +22,7 @@ import { brand, projects } from "../src/data/studio";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const fraction = (x: number, a: number, b: number) =>
-  Math.min(1, Math.max(0, (x - a) / (b - a)));
+  b <= a ? 0 : Math.min(1, Math.max(0, (x - a) / (b - a)));
 const ease = (x: number) => x * x * (3 - 2 * x);
 const clock = (v: number) => Math.floor(v / 60) + ":" + pad(Math.floor(v % 60));
 
@@ -120,14 +120,19 @@ export default function Scene() {
       const st = view.style;
       view
         .querySelector("feDisplacementMap")
-        ?.setAttribute("scale", String(rm.matches ? 0 : ease(fraction(p, 0.05, 0.28)) * 0.055));
+        ?.setAttribute(
+          "scale",
+          String(rm.matches ? 0 : ease(fraction(p, 0.05, 0.28)) * 0.055)
+        );
       st.setProperty("--title-exit", String(exit));
       st.setProperty("--cam", String(rm.matches ? 0 : camera));
       st.setProperty("--person-out", String(ease(fraction(p, 0.27, 0.6))));
       st.setProperty("--device-in", String(ease(fraction(p, 0.33, 0.55))));
       st.setProperty("--turn", String(rm.matches ? 1 : turn));
       st.setProperty("--screen-on", String(screen));
-      setActive(p >= 0.965 && r.bottom > h * 0.62 && document.visibilityState === "visible");
+      setActive(
+        p >= 0.965 && r.bottom > h * 0.62 && document.visibilityState === "visible"
+      );
     }
 
     function schedule() {
@@ -135,7 +140,12 @@ export default function Scene() {
     }
 
     function measure() {
-      title.style.setProperty("--fit", String((view.clientWidth * 0.952) / title.offsetWidth));
+      if (title.offsetWidth > 0) {
+        title.style.setProperty(
+          "--fit",
+          String((view.clientWidth * 0.952) / title.offsetWidth)
+        );
+      }
       schedule();
     }
 
@@ -171,7 +181,12 @@ export default function Scene() {
   }
 
   return (
-    <section className="sequence" ref={wrap} id="top" aria-label="Studio and portfolio">
+    <section
+      className="sequence"
+      ref={wrap}
+      id="top"
+      aria-label="Studio and portfolio"
+    >
       <div id="portfolio" className="portfolio-anchor" />
       <div className="stage" ref={stage}>
         <Entrance />
@@ -238,7 +253,12 @@ export default function Scene() {
             fetchPriority="high"
           />
         </div>
-        <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
+        <svg
+          width="0"
+          height="0"
+          aria-hidden="true"
+          style={{ position: "absolute" }}
+        >
           <defs>
             <filter
               id="portrait-nod"
@@ -310,9 +330,7 @@ function Portfolio({ active }: { active: boolean }) {
   const [guide, setGuide] = useState(false);
   const guideShown = useRef(false);
   const pinchDistance = useRef(0);
-  const blobCache = useRef>(new Map());
   const [idx, setIdx] = useState(0),
-    [activeSrc, setActiveSrc] = useState(() => projects[0].video),
     [loaded, setLoaded] = useState(false),
     [changing, setChanging] = useState(false),
     [failure, setFailure] = useState(false),
@@ -330,44 +348,7 @@ function Portfolio({ active }: { active: boolean }) {
     suppressClick = useRef(false),
     switchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  const project = projects[idx];
-
-  // Clean up created blob URLs on unmount
-  useEffect(() => {
-    const cache = blobCache.current;
-    return () => {
-      cache.forEach((url) => URL.revokeObjectURL(url));
-      cache.clear();
-    };
-  }, []);
-
-  // Preload the first video while the visitor is still on the hero section
-  useEffect(() => {
-    if (mounted) return;
-    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
-    if (nav.connection?.saveData) return;
-    const firstUrl = projects[0]?.video;
-    if (!firstUrl || blobCache.current.has(firstUrl)) return;
-
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      try {
-        const res = await fetch(firstUrl, { signal: controller.signal });
-        if (!res.ok) return;
-        const blob = await res.blob();
-        if (!controller.signal.aborted && !blobCache.current.has(firstUrl)) {
-          blobCache.current.set(firstUrl, URL.createObjectURL(blob));
-        }
-      } catch {
-        // Ignore abort/network errors; video will stream directly
-      }
-    }, 1200);
-
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [mounted]);
+  const project = projects[idx] ?? projects[0];
 
   useEffect(() => {
     if (active && !guideShown.current) {
@@ -377,18 +358,8 @@ function Portfolio({ active }: { active: boolean }) {
   }, [active]);
 
   useEffect(() => {
-    if (active && !mounted) {
-      setActiveSrc(blobCache.current.get(projects[idx].video) ?? projects[idx].video);
-      setMounted(true);
-    }
-  }, [active, mounted, idx]);
-
-  useEffect(() => {
-    const v = media.current;
-    if (v && v.readyState >= 3) {
-      setLoaded(true);
-    }
-  }, [idx, activeSrc, mounted]);
+    if (active) setMounted(true);
+  }, [active]);
 
   useEffect(() => {
     const v = media.current;
@@ -417,8 +388,8 @@ function Portfolio({ active }: { active: boolean }) {
   }, [expanded]);
 
   function change(delta: number) {
-    if (changing || expanded || idx + delta < 0 || idx + delta >= projects.length) return;
-    const nextIdx = idx + delta;
+    if (changing || expanded || idx + delta < 0 || idx + delta >= projects.length)
+      return;
     setGuide(false);
     setChanging(true);
     media.current?.pause();
@@ -428,8 +399,7 @@ function Portfolio({ active }: { active: boolean }) {
       setTime(0);
       setDuration(0);
       setMute(false);
-      setActiveSrc(blobCache.current.get(projects[nextIdx].video) ?? projects[nextIdx].video);
-      setIdx(nextIdx);
+      setIdx(idx + delta);
       setChanging(false);
     }, 240);
   }
@@ -454,42 +424,6 @@ function Portfolio({ active }: { active: boolean }) {
     return () => window.removeEventListener("keydown", keys);
   });
 
-  // Sequentially preload the next two edits (and previous edit) into memory
-  useEffect(() => {
-    if (!active || !loaded) return;
-    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
-    if (nav.connection?.saveData) return;
-
-    const queue = [idx + 1, idx + 2, idx - 1]
-      .filter((i) => i >= 0 && i < projects.length)
-      .map((i) => projects[i].video)
-      .filter((url) => !blobCache.current.has(url));
-
-    if (!queue.length) return;
-
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      for (const url of queue) {
-        if (controller.signal.aborted || blobCache.current.has(url)) continue;
-        try {
-          const res = await fetch(url, { signal: controller.signal });
-          if (!res.ok) continue;
-          const blob = await res.blob();
-          if (!controller.signal.aborted && !blobCache.current.has(url)) {
-            blobCache.current.set(url, URL.createObjectURL(blob));
-          }
-        } catch {
-          if (controller.signal.aborted) break;
-        }
-      }
-    }, 300);
-
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [idx, active, loaded]);
-
   useEffect(() => {
     if (!active || expanded) return;
     const stage = media.current?.closest(".stage");
@@ -502,7 +436,10 @@ function Portfolio({ active }: { active: boolean }) {
       multiTouch = e.touches.length > 1;
       swipe.current = { x: t.clientX, y: t.clientY };
       suppressClick.current = false;
-      if (e.touches.length === 2 && (e.target as HTMLElement).closest(".expand-hit")) {
+      if (
+        e.touches.length === 2 &&
+        (e.target as HTMLElement).closest(".expand-hit")
+      ) {
         pinchDistance.current = Math.hypot(
           t.clientX - e.touches[1].clientX,
           t.clientY - e.touches[1].clientY
@@ -532,7 +469,11 @@ function Portfolio({ active }: { active: boolean }) {
         suppressClick.current = true;
         return;
       }
-      if ((e.target as HTMLElement)?.closest("input, .player-bar, .edit-nav,header,.gesture-guide")) {
+      if (
+        (e.target as HTMLElement)?.closest(
+          "input, .player-bar, .edit-nav,header,.gesture-guide"
+        )
+      ) {
         return;
       }
       const dx = e.changedTouches[0].clientX - swipe.current.x,
@@ -561,6 +502,25 @@ function Portfolio({ active }: { active: boolean }) {
     };
   }, [active, expanded, idx, changing, mounted]);
 
+  useEffect(() => {
+    if (!active || !loaded || idx >= projects.length - 1) return;
+    const nextVideo = projects[idx + 1]?.video;
+    if (!nextVideo) return;
+    const upcoming = document.createElement("video");
+    upcoming.preload = "auto";
+    upcoming.muted = true;
+    upcoming.playsInline = true;
+    const timer = setTimeout(() => {
+      upcoming.src = nextVideo;
+      upcoming.load();
+    }, 400);
+    return () => {
+      clearTimeout(timer);
+      upcoming.removeAttribute("src");
+      upcoming.load();
+    };
+  }, [idx, active, loaded]);
+
   function enlarge() {
     if (suppressClick.current) {
       suppressClick.current = false;
@@ -584,7 +544,9 @@ function Portfolio({ active }: { active: boolean }) {
     setExpanded(false);
   }
 
-  const panelStyle = { "--poster": 'url("' + project.poster + '")' } as CSSProperties;
+  const panelStyle = {
+    "--poster": 'url("' + project.poster + '")',
+  } as CSSProperties;
 
   return (
     <>
@@ -596,7 +558,9 @@ function Portfolio({ active }: { active: boolean }) {
               <div className="webcam" />
               <div className="screen">
                 {mounted && (
-                  <div className={"player " + (changing || !loaded ? " waiting" : "")}>
+                  <div
+                    className={"player " + (changing || !loaded ? " waiting" : "")}
+                  >
                     <div className="film-haze" />
                     <video
                       key={project.id}
@@ -605,9 +569,11 @@ function Portfolio({ active }: { active: boolean }) {
                       playsInline
                       muted={mute}
                       poster={project.poster}
-                      src={activeSrc}
+                      src={project.video}
                       aria-label={project.title}
-                      onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+                      onLoadedMetadata={(e) =>
+                        setDuration(e.currentTarget.duration)
+                      }
                       onCanPlay={() => setLoaded(true)}
                       onPlay={() => {
                         window.dispatchEvent(new Event("portfolio-video-play"));
@@ -662,7 +628,8 @@ function Portfolio({ active }: { active: boolean }) {
                         step=".1"
                         value={time}
                         onChange={(e) => {
-                          if (media.current) media.current.currentTime = Number(e.target.value);
+                          if (media.current)
+                            media.current.currentTime = Number(e.target.value);
                         }}
                       />
                       <span>{clock(duration)}</span>
@@ -689,11 +656,7 @@ function Portfolio({ active }: { active: boolean }) {
                       <button
                         onClick={() => {
                           setFailure(false);
-                          if (activeSrc.startsWith("blob:")) {
-                            setActiveSrc(project.video);
-                          } else {
-                            media.current?.load();
-                          }
+                          media.current?.load();
                         }}
                       >
                         Retry video
@@ -719,7 +682,10 @@ function Portfolio({ active }: { active: boolean }) {
         <button className="gesture-help" onClick={() => setGuide(true)}>
           How to watch
         </button>
-        <div className={"project-info " + (changing ? "out" : "")} aria-live="polite">
+        <div
+          className={"project-info " + (changing ? "out" : "")}
+          aria-live="polite"
+        >
           <small>Selected work</small>
           <h2>{project.title}</h2>
           <p>{project.description}</p>
@@ -734,13 +700,19 @@ function Portfolio({ active }: { active: boolean }) {
           <strong>{brand.name}</strong>
         </div>
         <div className="edit-nav">
-          <button disabled={idx === 0 || changing} onClick={() => change(-1)}>
+          <button
+            disabled={idx === 0 || changing}
+            onClick={() => change(-1)}
+          >
             <i>
               <ArrowLeft />
             </i>
             previous edit
           </button>
-          <button disabled={idx === projects.length - 1 || changing} onClick={() => change(1)}>
+          <button
+            disabled={idx === projects.length - 1 || changing}
+            onClick={() => change(1)}
+          >
             next edit
             <i>
               <ArrowRight />
@@ -751,14 +723,17 @@ function Portfolio({ active }: { active: boolean }) {
       <dialog ref={large} onClose={closeLarge} className="enlarged">
         <div>
           <strong>{project.title}</strong>
-          <button aria-label="Close enlarged player" onClick={() => large.current?.close()}>
+          <button
+            aria-label="Close enlarged player"
+            onClick={() => large.current?.close()}
+          >
             <X />
           </button>
         </div>
         {expanded && (
           <ZoomVideo
             video={bigVideo}
-            project={{ ...project, video: activeSrc }}
+            project={project}
             muted={mute}
             startTime={media.current?.currentTime ?? 0}
           />
