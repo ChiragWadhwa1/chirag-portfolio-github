@@ -21,7 +21,7 @@ export default function Contact() {
  return <section id="contacts" className="contact editorial">
    <div className="section-label">Contacts</div><h2>LET’S MAKE SOMETHING<br/><em>WORTH WATCHING.</em></h2>
    <div className="contact-grid"><div><p>Looking for a creative editing partner for your podcast, YouTube channel or personal brand? Tell me what you’re working on.</p>
-<a className="email-link" href="mailto:chiragwadhwa39@gmail.com">Email me</a><small>chiragwadhwa39@gmail.com</small>{brand.bookingUrl&&<a href={brand.bookingUrl}>Book a discovery call</a>}{brand.socialLinks.map(s=><a key={s.url} href={s.url}>{s.label}</a>)}</div>   <form id="inquiry" onSubmit={submit}><h3>Discuss a project</h3>
+<a className="email-link" href="mailto:chirag@hypmedia.co.in">Email me</a><small>chirag@hypmedia.co.in</small>{brand.bookingUrl&&<a href={brand.bookingUrl}>Book a discovery call</a>}{brand.socialLinks.map(s=><a key={s.url} href={s.url}>{s.label}</a>)}</div>   <form id="inquiry" onSubmit={submit}><h3>Discuss a project</h3>
    <label>Name<input name="name" required maxLength={120} autoComplete="name"/></label><label>Email<input name="email" type="email" required maxLength={254} autoComplete="email"/></label>
    <label>Creator or company <span>(optional)</span><input name="company" maxLength={180} autoComplete="organization"/></label><label>Website or social link <span>(optional)</span><input name="website" type="url" maxLength={500} placeholder="https://"/></label>
    <label className="wide">Type of editing<select name="service" required defaultValue=""><option value="" disabled>Select a service</option>{services.filter(s=>s.enabled).map(s=><option key={s.name}>{s.name}</option>)}</select></label>
