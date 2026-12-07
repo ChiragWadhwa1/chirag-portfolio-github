@@ -1,12 +1,13 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
-import {ArrowLeft,ArrowRight,X} from "lucide-react";
+import {useEffect} from "react";
+import {ArrowLeft,ArrowRight,Expand,X} from "lucide-react";
 export default function GestureGuide({onClose}:{onClose:()=>void}){
- const [step,setStep]=useState(0);
- const close=useRef(onClose);
- useEffect(()=>{close.current=onClose},[onClose]);
- useEffect(()=>{const change=setInterval(()=>setStep(s=>(s+1)%3),2300);const done=setTimeout(()=>close.current(),6900);return()=>{clearInterval(change);clearTimeout(done)}},[]);
- return <aside className="gesture-guide" aria-label="Spread two fingers to enlarge. Swipe left for next, right for previous.">
- <button type="button" className="guide-close" aria-label="Dismiss hints" onClick={event=>{event.stopPropagation();onClose()}}><X size={14}/></button>
- <div className={"gesture-demo gesture-"+step} key={step} aria-hidden="true"><div className="demo-video"/><i className="finger one"/><i className="finger two"/>{step>0&&<span className="demo-arrow">{step===1?<ArrowLeft/>:<ArrowRight/>}</span>}</div></aside>;
+ useEffect(()=>{
+  const timer=window.setTimeout(onClose,2000);
+  return ()=>window.clearTimeout(timer);
+ },[onClose]);
+ return <aside className="gesture-guide" aria-label="Swipe for previous or next. Spread two fingers to enlarge.">
+  <div className="hint-symbols" aria-hidden="true"><ArrowLeft/><Expand/><ArrowRight/></div>
+  <button type="button" className="guide-close" aria-label="Dismiss hints" onClick={onClose}><X size={14}/></button>
+ </aside>;
 }
