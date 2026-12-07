@@ -96,19 +96,13 @@ export default function Home() {
       <section id="studio" className="studio editorial">
         <div className="section-label">Chirag Wadhwa / About me</div>
         <div className="studio-grid">
-          <div className="studio-lead-col">
+          <div>
             <h2>
               EDITOR BY SKILL.
               <br />
               <em>STRATEGIST BY MINDSET.</em>
             </h2>
-            <figure className="studio-photo">
-              <img
-                src="/assets/hero/about-desk.webp"
-                alt="Chirag Wadhwa working at his studio desk with his portfolio open on a laptop"
-                loading="lazy"
-              />
-            </figure>
+            <p className="signature">Chirag Wadhwa</p>
           </div>
           <div className="studio-copy">
             <p className="lead">Good edits start before I open the timeline.</p>
@@ -118,7 +112,6 @@ export default function Home() {
             <blockquote>
               I don’t just make content look better. I make it communicate better.
             </blockquote>
-            <p className="signature">Chirag Wadhwa</p>
           </div>
         </div>
       </section>
