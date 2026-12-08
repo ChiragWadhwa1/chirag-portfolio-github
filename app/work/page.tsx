@@ -56,7 +56,7 @@ export default function WorkPage() {
   return (
     <main className="hiring-portfolio">
       <a className="skip" href="#campaigns">Skip the animation</a>
-      <Scene hiring showcase={selectedProjects} />
+      <Scene hiring />
 
       <section className="clients editorial" id="campaigns" tabIndex={-1}>
         <div className="section-label">AI-Native Content Strategist &amp; Creative Producer</div>
