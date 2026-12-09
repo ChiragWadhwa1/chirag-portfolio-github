@@ -24,3 +24,29 @@
 @media(max-width:680px){
  .stage:has(.project-ui:not([inert])) .sound-toggle{display:flex;top:65px;bottom:auto}
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.sequence),
+  .sequence .mast h1,
+  .sequence .script { animation: none; }
+
+  .sequence .stage::before,
+  .sequence .stage::after {
+    content: "";
+    position: absolute;
+    z-index: 30;
+    inset-inline: 0;
+    height: calc(50% - 1px);
+    background: #080e0b;
+    pointer-events: none;
+    visibility: hidden;
+    animation: cinema-open 1.1s cubic-bezier(.24, .32, .3, 1);
+  }
+  .sequence .stage::before { top: 0; --travel: -100%; }
+  .sequence .stage::after { bottom: 0; --travel: 100%; }
+
+  @keyframes cinema-open {
+    from { visibility: visible; transform: translate3d(0, 0, 0); }
+    to { visibility: visible; transform: translate3d(0, var(--travel), 0); }
+  }
+}

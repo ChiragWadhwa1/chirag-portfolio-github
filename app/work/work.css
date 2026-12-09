@@ -1,29 +1,3 @@
-@media (prefers-reduced-motion: no-preference) {
-  body:has(.hiring-portfolio),
-  .hiring-portfolio .mast h1,
-  .hiring-portfolio .script { animation: none; }
-
-  .hiring-portfolio .stage::before,
-  .hiring-portfolio .stage::after {
-    content: "";
-    position: absolute;
-    z-index: 30;
-    inset-inline: 0;
-    height: calc(50% - 1px);
-    background: #080e0b;
-    pointer-events: none;
-    visibility: hidden;
-    animation: work-cinema-open 1.1s cubic-bezier(.24, .32, .3, 1);
-  }
-  .hiring-portfolio .stage::before { top: 0; --travel: -100%; }
-  .hiring-portfolio .stage::after { bottom: 0; --travel: 100%; }
-
-  @keyframes work-cinema-open {
-    from { visibility: visible; transform: translate3d(0, 0, 0); }
-    to { visibility: visible; transform: translate3d(0, var(--travel), 0); }
-  }
-}
-
 .hiring-portfolio .work-intro { max-width: 46ch; }
 .work-intro p, .work-contact p {
   margin: 0 0 1.2em;
