@@ -1,3 +1,4 @@
+import CaseCopy from "./case-copy";
 import Scene from "./scene";
 import Contact from "./contact";
 import { Wave } from "./attention";
@@ -74,8 +75,8 @@ export default function Home() {
                   0{i + 1} / {c.category}
                 </small>
                 <h3>{c.name}</h3>
-                <p>{c.contribution}</p>
-                <p>{c.objective}</p>
+                <p><CaseCopy text={c.contribution}/></p>
+                <p><CaseCopy text={c.objective}/></p>
                 {c.id === "kal-ke-krorepati" && (
                   <div className="show-credit">
                     <span>

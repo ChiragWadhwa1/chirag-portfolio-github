@@ -1,7 +1,7 @@
 "use client";
 import { useCallback,useEffect,useRef,useState,type CSSProperties } from "react";
 import { ArrowDown,ArrowLeft,ArrowRight,ArrowUpRight,Play,Pause,Volume2,VolumeX,Maximize,RotateCcw,Menu,X } from "lucide-react";
-import PhoneCord from "./phone-cord";
+import { animateScene } from "./scene-motion";
 import Entrance from "./entrance";
 import GestureGuide from "./gesture-guide";
 import EditNotebook from "./edit-notebook";
@@ -17,8 +17,6 @@ type SceneProps = { brand: SceneBrand; projects: Project[]; hiring: boolean };
 const studioLinks = [["about me","studio"],["portfolio","portfolio"],["client work","clients"]];
 const hiringLinks = [["campaigns","campaigns"],["reels","portfolio"],["AI workflows","ai-workflows"]];
 const pad=(n:number)=>String(n).padStart(2,"0");
-const fraction=(x:number,a:number,b:number)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
-const ease=(x:number)=>x*x*(3-2*x);
 const clock=(v:number)=>Math.floor(v/60)+":"+pad(Math.floor(v%60));
 function Badge({brand, hiring}: Pick<SceneProps, "brand" | "hiring">){
  const frame=useRef<HTMLDivElement>(null);
@@ -36,36 +34,8 @@ export default function ScenePresentation({brand, projects, hiring}: SceneProps)
  const contactLabel = hiring ? "get in touch" : "discuss a project";
  const wrap=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),mast=useRef<HTMLHeadingElement>(null);
  const [heroVisible,setHeroVisible]=useState(true),[active,setActive]=useState(false),[menu,setMenu]=useState(false);
- useEffect(()=>{
-  const host=wrap.current!,view=stage.current!,rm=matchMedia("(prefers-reduced-motion: reduce)");
-  let frame=0,alive=true;
-  function fitMast(){
-   const h1=mast.current;
-   if(h1&&h1.parentElement&&h1.scrollWidth>0){
-    const ratio=Math.min(1,h1.parentElement.clientWidth/h1.scrollWidth);
-    h1.style.setProperty("--fit",String(ratio));
-   }
-  }
-  function update(){
-   frame=0;if(!alive)return;
-   const r=host.getBoundingClientRect(),h=view.offsetHeight;
-   const p=fraction(-r.top,0,r.height-h);
-   const exit=ease(fraction(p,0,.32)),camera=ease(fraction(p,.08,.79)),turn=ease(fraction(p,.35,.9)),screen=ease(fraction(p,.87,.985));
-   const st=view.style;
-   fitMast();
-   view.querySelector("feDisplacementMap")?.setAttribute("scale",String(rm.matches?0:ease(fraction(p,.05,.28))*.055));
-   st.setProperty("--title-exit",String(exit));st.setProperty("--cam",String(rm.matches?0:camera));st.setProperty("--person-out",String(ease(fraction(p,.27,.6))));
-   st.setProperty("--device-in",String(ease(fraction(p,.33,.55))));st.setProperty("--turn",String(rm.matches?1:turn));st.setProperty("--screen-on",String(screen));
-   setHeroVisible(p<.22);
-   setActive(p>=.965&&r.bottom>h*.62&&document.visibilityState==="visible");
-  }
-  function schedule(){if(alive&&!frame)frame=requestAnimationFrame(update)}
-  function mouse(e:PointerEvent){if(rm.matches||e.pointerType!=="mouse")return; const b=view.getBoundingClientRect();view.style.setProperty("--mx",String(e.clientX/b.width-.5));view.style.setProperty("--my",String((e.clientY-b.top)/b.height-.5));}
-  const obs=new ResizeObserver(schedule);obs.observe(view);update();
-  document.fonts?.ready.then(schedule);
-  window.addEventListener("scroll",schedule,{passive:true}); document.addEventListener("visibilitychange",schedule);view.addEventListener("pointermove",mouse);rm.addEventListener("change",schedule);
-  return()=>{alive=false;obs.disconnect();window.removeEventListener("scroll",schedule);document.removeEventListener("visibilitychange",schedule);view.removeEventListener("pointermove",mouse);rm.removeEventListener("change",schedule);cancelAnimationFrame(frame)};
- },[]);
+ const [warm,setWarm]=useState(false);
+ useEffect(() => animateScene(wrap.current!, stage.current!, mast.current!, setHeroVisible, setActive, () => setWarm(true)), []);
  function navigate(){setMenu(false)}
  return <section className="sequence" ref={wrap} id="top" aria-label="Studio and portfolio"><div id="portfolio" className="portfolio-anchor"/><div className="stage" ref={stage}>
  <Entrance/><div className="light"/><div className="grain"/>
@@ -77,28 +47,31 @@ export default function ScenePresentation({brand, projects, hiring}: SceneProps)
  <div className="mast" inert={!heroVisible}><h1 ref={mast}>{brand.name}</h1></div>
  <div className="script-wrap" inert={!heroVisible}><div className="script">{hiring ? "content strategist & ai creative" : "content strategist & video editor"}</div></div>
  <div className="tagline" inert={!heroVisible}><span className="tagrule"/><p>Focus is the<br/><i>new Currency.</i></p></div>
- <div className="desk"><img src={brand.desk} alt="Vintage office desk with a telephone, folders and a coffee mug" fetchPriority="high"/></div>
- <svg width="0" height="0" aria-hidden="true" style={{position:"absolute"}}><defs><filter id="portrait-nod" x="-5%" y="-5%" width="110%" height="110%" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB"><feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" href={"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1030" height="1527"><defs><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="rgb(128,0,128)"/><stop offset=".27" stop-color="rgb(128,128,128)"/><stop offset="1" stop-color="rgb(128,128,128)"/></linearGradient></defs><rect width="1030" height="1527" fill="url(#g)"/></svg>')} result="nod-map"/><feDisplacementMap in="SourceGraphic" in2="nod-map" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
- <div className="person"><img className="portrait-natural" src={brand.hero} alt="Chirag Wadhwa holding a telephone receiver and a silver laptop" fetchPriority="high"/></div>
- <PhoneCord/><Badge brand={brand} hiring={hiring}/>
- <Portfolio active={active} projects={projects} name={brand.name}/>
+ <div className="desk"><img src={brand.desk} srcSet="/assets/hero/desk-512.webp 512w, /assets/hero/desk-960.webp 960w, /assets/hero/desk.webp 1752w" sizes="(max-width:680px) 63vw, 46vw" width="1752" height="897" alt="Vintage office desk with a telephone, folders and a coffee mug" fetchPriority="high"/></div>
+ <div className="person"><div className="portrait-art"><div className="portrait-idle">
+   <img className="portrait-body" src="/assets/hero/portrait-1030.webp" srcSet="/assets/hero/portrait-640.webp 640w, /assets/hero/portrait-1030.webp 1030w" sizes="(max-width:680px) min(44svh,77vw), 59svh" alt="Chirag Wadhwa holding a telephone receiver and a silver laptop" width="1030" height="1527" fetchPriority="high"/>
+   <img className="held-laptop" src="/assets/hero/held-laptop.webp" width="538" height="378" alt=""/>
+ </div></div></div>
+ <svg className="phone-cord" aria-hidden="true"><path fill="none" stroke="#161c16" strokeWidth="3.2" strokeLinecap="round"/></svg>
+ <Badge brand={brand} hiring={hiring}/>
+ <Portfolio warm={warm} active={active} projects={projects} name={brand.name}/>
  <div className="rail"><span className="scene-index"><i/> <b>{active?"02":"01"}</b><span>/ 02</span><strong>{active?"Portfolio":"Studio"}</strong></span>
  {hiring ? <a className="enter" href="#campaigns"><ArrowDown size={14}/> {active ? "SELECTED CAMPAIGNS" : "SKIP THE ANIMATION"}</a> : active?<a className="enter" href="#clients"><ArrowDown size={14}/> CLIENT EXPERIENCE</a>:<a className="enter" href="#portfolio"><ArrowDown size={14}/> SCROLL INTO THE WORK</a>}
  <span className="locale">{hiring ? "OPEN TO FULL-TIME ROLES" : "AVAILABLE WORLDWIDE"}</span></div></div></section>
 }
-function Portfolio({active, projects, name}:{active:boolean; projects:Project[]; name:string}){
+function Portfolio({active, warm, projects, name}:{active:boolean; warm:boolean; projects:Project[]; name:string}){
  const [guide,setGuide]=useState(false);
  const closeGuide=useCallback(()=>setGuide(false),[]);
  const guideShown=useRef(false);
  const pinchDistance=useRef(0);
- const [idx,setIdx]=useState(0),[loaded,setLoaded]=useState(false),[changing,setChanging]=useState(false),[failure,setFailure]=useState(false),[mounted,setMounted]=useState(false),[playing,setPlaying]=useState(false),[mute,setMute]=useState(false),[time,setTime]=useState(0),[duration,setDuration]=useState(0),[expanded,setExpanded]=useState(false),[behind,setBehind]=useState(false);
+ const [idx,setIdx]=useState(0),[loaded,setLoaded]=useState(false),[changing,setChanging]=useState(false),[failure,setFailure]=useState(false),[playing,setPlaying]=useState(false),[mute,setMute]=useState(false),[time,setTime]=useState(0),[duration,setDuration]=useState(0),[expanded,setExpanded]=useState(false),[behind,setBehind]=useState(false);
  const media=useRef<HTMLVideoElement>(null),large=useRef<HTMLDialogElement>(null),bigVideo=useRef<HTMLVideoElement>(null),swipe=useRef({x:0,y:0}),suppressClick=useRef(false),switchTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
  const project=projects[idx];
  const pausedByViewer=useRef(false);
  useEffect(()=>{
   if(active&&!guideShown.current){const timer=setTimeout(()=>{guideShown.current=true;setGuide(true)},100);return()=>clearTimeout(timer)}
  },[active]);
- useEffect(()=>{if(active)setMounted(true)},[active]);
+ const mounted = warm || active;
  useEffect(()=>{const v=media.current;if(!v)return;if(active&&loaded&&!changing&&!expanded&&!behind&&!pausedByViewer.current)void v.play().catch(()=>{});else v.pause()},[active,loaded,changing,expanded,behind]);
  useEffect(()=>()=>clearTimeout(switchTimer.current),[]);
  useEffect(()=>{
@@ -153,7 +126,7 @@ function Portfolio({active, projects, name}:{active:boolean; projects:Project[];
  function closeLarge(){const big=bigVideo.current,v=media.current;if(big&&v){v.currentTime=big.currentTime;setMute(big.muted);pausedByViewer.current=big.paused;big.pause()}setExpanded(false)}
  const panelStyle={"--poster":'url("'+project.poster+'")'} as CSSProperties;
  return <><div className="laptop-space" inert={!active}><div className="laptop" style={panelStyle}>
- <div className="lid"><div className="lid-back"/><div className="lid-front"><div className="webcam"/><div className="screen">
+ <div className="device-rig"><div className="lid"><div className="lid-back"/><div className="lid-front"><div className="webcam"/><div className="screen">
  {mounted&&<div className={'player '+(changing||!loaded?' waiting':'')}><div className="film-haze"/>
  <video key={project.id} ref={media} preload="metadata" playsInline muted={mute} poster={project.poster} src={project.video} aria-label={project.title}
  onLoadedMetadata={e=>{setDuration(e.currentTarget.duration);setLoaded(true)}} onCanPlay={()=>setLoaded(true)} onPlay={()=>{window.dispatchEvent(new Event("portfolio-video-play"));setPlaying(true)}} onPause={()=>{window.dispatchEvent(new Event("portfolio-video-stop"));setPlaying(false)}} onEnded={()=>{window.dispatchEvent(new Event("portfolio-video-stop"));setPlaying(false)}} onTimeUpdate={e=>setTime(e.currentTarget.currentTime)} onError={()=>{setFailure(true);setLoaded(false)}}/>
@@ -163,7 +136,8 @@ function Portfolio({active, projects, name}:{active:boolean; projects:Project[];
  <input type="range" aria-label="Video progress" min="0" max={duration||1} step=".1" value={time} onChange={e=>{if(media.current)media.current.currentTime=Number(e.target.value)}}/>
  <span>{clock(duration)}</span><button aria-label="Replay" onClick={()=>{if(media.current){pausedByViewer.current=false;media.current.currentTime=0;media.current.play().catch(()=>{})}}}><RotateCcw/></button><button aria-label="Enlarge video" onClick={enlarge}><Maximize/></button></div></div>}
  {mounted&&(!loaded||failure)&&<div className="load-state" role="status">{failure?<button onClick={()=>{setFailure(false);media.current?.load()}}>Retry video</button>:"Loading edit…"}</div>}</div></div></div>
- <div className="keyboard"><div className="keys"/><div className="trackpad"/></div><div className="lip"/><div className="float-shadow"/></div></div>
+ <div className="deck"><div className="keyboard"><div className="keys"/><div className="trackpad"/></div><div className="base-bottom"/><div className="port-side"/><div className="far-side"/><div className="lip"/><div className="hinge-edge"/></div></div>
+ <div className="float-shadow"/></div></div>
  <div className="project-ui" inert={!active}>
  {active&&guide&&<GestureGuide onClose={closeGuide}/>}
  <button className="gesture-help" onClick={()=>setGuide(true)}>How to watch</button>

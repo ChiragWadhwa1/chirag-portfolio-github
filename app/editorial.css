@@ -50,3 +50,11 @@
     to { visibility: visible; transform: translate3d(0, var(--travel), 0); }
   }
 }
+
+.case-emphasis {
+  font-weight:700;
+  color:#143b2a;
+  background:linear-gradient(transparent 60%,#c4d6ac 60%);
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone;
+}

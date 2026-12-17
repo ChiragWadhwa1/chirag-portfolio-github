@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CaseCopy from "../case-copy";
 import Scene from "../scene";
 import { projects } from "../../src/data/studio";
 import WorkReels from "./work-reels";
@@ -19,19 +20,19 @@ export const metadata: Metadata = {
 const campaigns = [
   {
     name: "Azhar Iqubal", credit: "Founder, Inshorts", image: "azhar",
-    story: "I clipped Azhar’s interviews ahead of Shark Tank, choosing moments that introduced his point of view to new viewers. I carried that angle into digital PR and influencer campaigns.",
+    story: "I **clipped Azhar’s interviews ahead of Shark Tank**, choosing moments that introduced his point of view to new viewers. I carried that angle into **digital PR and influencer campaigns**.",
   },
   {
     name: "Kal Ke Krorepati", credit: "Favcy Venture Builders · JioHotstar", image: "kal-ke-krorepati",
-    story: "I turned founder pitches from the national startup reality series into shorts for startup and entertainment pages, and coordinated digital PR and media outreach around the show.",
+    story: "I turned **founder pitches** from the national startup reality series into **shorts for startup and entertainment pages**, and coordinated digital PR and media outreach around the show.",
   },
   {
     name: "Riya Upreti", credit: "Founder, FOBET", image: "riya",
-    story: "I worked with creators to distribute Riya’s educational content. Each short opened on one audience question and held the answer together as it travelled across feature pages.",
+    story: "I worked with creators to **distribute Riya’s educational content**. Each short opened on **one audience question** and held the answer together as it travelled across feature pages.",
   },
   {
     name: "Chakaachak", credit: "Pittie Group", image: "chakaachak",
-    story: "I ran influencer campaigns for Chakaachak, matching cleaning products with lifestyle creators. Each brief centred on one everyday task the creator could demonstrate at home.",
+    story: "I ran **influencer campaigns for Chakaachak**, matching cleaning products with lifestyle creators. Each brief centred on **one everyday task** the creator could demonstrate at home.",
   },
 ];
 
@@ -76,10 +77,10 @@ export default function WorkPage() {
               <div className="case-body">
                 <small>{credit}</small>
                 <h3>{name}</h3>
-                <p className="work-case-story">{story}</p>
+                <p className="work-case-story"><CaseCopy text={story}/></p>
                 <details className="work-case-details">
                   <summary aria-label={`Campaign details for ${name}`}>Campaign details</summary>
-                  <p>{story}</p>
+                  <p><CaseCopy text={story}/></p>
                 </details>
               </div>
             </article>

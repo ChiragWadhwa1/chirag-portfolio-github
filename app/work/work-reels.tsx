@@ -43,7 +43,7 @@ export default function WorkReels({ reels }: { reels: Reel[] }) {
         </div>
       </div>
       <figure aria-live="polite">
-        <video ref={player} key={reel.id} controls playsInline preload="metadata" poster={reel.poster}
+        <video ref={player} key={reel.id} controls playsInline preload="none" poster={reel.poster}
           src={reel.video} aria-label={reel.title} onPlay={() => signal(true)}
           onPause={() => signal(false)} onEnded={() => signal(false)} />
         <figcaption>{reel.note}</figcaption>
